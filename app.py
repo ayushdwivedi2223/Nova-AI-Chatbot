@@ -93,25 +93,25 @@ div.stButton > button {{
     border-radius: 12px; border: 1px solid rgba(160,135,255,.45);
 }}
 /* Fix bottom chat input background */
-[data-testid="stBottom"] {
+[data-testid="stBottom"] {{
     background: transparent !important;
-}
+}}
 
-[data-testid="stChatInput"] {
+[data-testid="stChatInput"] {{
     background: rgba(15, 25, 55, 0.95) !important;
     border: 1px solid rgba(120, 150, 255, 0.3) !important;
     border-radius: 16px !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-}
+}}
 
-[data-testid="stChatInput"] textarea {
+[data-testid="stChatInput"] textarea {{
     background: transparent !important;
     color: white !important;
-}
+}}
 
-[data-testid="stChatInput"] textarea::placeholder {
+[data-testid="stChatInput"] textarea::placeholder {{
     color: #aebbd5 !important;
-}
+}}
 </style>
 """, unsafe_allow_html=True)
 
