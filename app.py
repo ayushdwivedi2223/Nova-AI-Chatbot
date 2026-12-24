@@ -106,13 +106,8 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-    st.markdown("### ⚡ Model")
-    model = st.selectbox(
-        "Choose a Groq model",
-        ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
-        index=0,
-        label_visibility="collapsed",
-    )
+     # Hidden default model
+    model = "openai/gpt-oss-20b"
     st.markdown("---")
     st.markdown("### ✨ What I can do")
     st.markdown("- Explain concepts simply\n- Help write and debug code\n- Brainstorm project ideas\n- Summarize and plan tasks")
