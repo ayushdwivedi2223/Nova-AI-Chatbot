@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-API_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8000").rstrip("/")
+API_URL = os.getenv("FASTAPI_URL", "https://nova-ai-chatbot-wwsx.onrender.com").rstrip("/")
 IMAGE_PATH = os.path.join(os.path.dirname(__file__), "assets", "robot_dashboard.png")
 
 def image_as_base64(path):
