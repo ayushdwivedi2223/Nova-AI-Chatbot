@@ -1,6 +1,5 @@
 import base64
 import os
-from turtle import color
 import requests
 import streamlit as st
 from dotenv import load_dotenv
