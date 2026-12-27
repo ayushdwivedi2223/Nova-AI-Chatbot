@@ -4,7 +4,15 @@ import requests
 import streamlit as st
 
 ROOT=Path(__file__).resolve().parent
-API_URL = 'http://127.0.0.1:8000'
+API_URL = str(
+    st.secrets.get(
+        "FASTAPI_URL",
+        os.getenv(
+            "FASTAPI_URL",
+            "https://nova-ai-chatbot-wwsx.onrender.com"
+        )
+    )
+).rstrip('/')
 MAX_UPLOAD_MB=int(os.getenv('MAX_UPLOAD_MB','20'))
 st.set_page_config(page_title='Nova AI',page_icon=str(ROOT/'assets'/'nova_icon.png'),layout='wide',initial_sidebar_state='expanded')
 
