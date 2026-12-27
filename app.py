@@ -4,7 +4,7 @@ import requests
 import streamlit as st
 
 ROOT=Path(__file__).resolve().parent
-API_URL=os.getenv('FASTAPI_URL','http://127.0.0.1:8000').rstrip('/')
+API_URL = 'http://127.0.0.1:8000'
 MAX_UPLOAD_MB=int(os.getenv('MAX_UPLOAD_MB','20'))
 st.set_page_config(page_title='Nova AI',page_icon=str(ROOT/'assets'/'nova_icon.png'),layout='wide',initial_sidebar_state='expanded')
 
@@ -34,6 +34,7 @@ def api_post(path,**kwargs):
     headers.update(auth_headers())
     return requests.post(f'{API_URL}{path}',headers=headers,timeout=120,**kwargs)
 def api_delete(path,**kwargs): return requests.delete(f'{API_URL}{path}',headers=auth_headers(),timeout=20,**kwargs)
+def api_put(path,**kwargs): return requests.put(f'{API_URL}{path}',headers=auth_headers(),timeout=20,**kwargs)
 def load_conversations():
     if not st.session_state.get('auth_token'): return []
     try:
@@ -85,9 +86,9 @@ st.markdown(f'''<style>
 .st-key-nova-composer [data-testid="stTextInput"] input::placeholder{{color:var(--muted)!important;opacity:1}}
 .st-key-nova-composer [data-testid="stTextArea"]{{margin:0!important;width:100%!important;min-width:0!important}}
 .st-key-nova-composer [data-testid="stTextArea"]>div,.st-key-nova-composer [data-testid="stTextArea"]>div>div{{width:100%!important;min-width:0!important;background:transparent!important}}
-.st-key-nova-composer [data-testid="stTextArea"] [data-baseweb="textarea"]{{height:auto!important;min-height:46px!important;width:100%!important;box-sizing:border-box!important;border-radius:18px!important;background:color-mix(in srgb,var(--panel) 24%,transparent)!important;border:1px solid var(--border)!important;box-shadow:none!important;padding:0 14px!important;overflow:hidden!important;align-items:stretch!important}}
+.st-key-nova-composer [data-testid="stTextArea"] [data-baseweb="textarea"]{{height:auto!important;min-height:46px!important;width:100%!important;box-sizing:border-box!important;border-radius:18px!important;background:color-mix(in srgb,var(--panel) 24%,transparent)!important;border:1px solid var(--border)!important;box-shadow:none!important;padding:0 14px!important;overflow:visible!important;align-items:stretch!important}}
 .st-key-nova-composer [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within{{border:1px solid var(--accent)!important;background:color-mix(in srgb,var(--panel) 32%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 12%,transparent)!important}}
-.st-key-nova-composer [data-testid="stTextArea"] textarea{{height:auto!important;min-height:44px!important;max-height:180px!important;resize:none!important;overflow-y:hidden!important;padding:11px 0!important;line-height:1.4!important;font-size:.96rem!important;background:transparent!important;color:var(--text)!important;border:0!important;box-shadow:none!important}}
+.st-key-nova-composer [data-testid="stTextArea"] textarea{{height:44px!important;min-height:44px!important;max-height:180px!important;resize:none!important;overflow-y:hidden!important;padding:11px 0!important;line-height:1.4!important;font-size:.96rem!important;background:transparent!important;color:var(--text)!important;border:0!important;box-shadow:none!important}}
 .st-key-nova-composer [data-testid="stTextArea"] textarea::placeholder{{color:var(--muted)!important;opacity:1}}
 .st-key-nova-composer [data-testid="stPopover"]{{flex:0 0 44px!important;width:44px!important;max-width:44px!important}}
 .st-key-nova-composer [data-testid="stPopover"]>button{{height:44px!important;width:44px!important;min-width:44px!important;border-radius:50%!important;font-size:1.05rem!important;padding:0!important;justify-content:center!important}}
@@ -96,7 +97,7 @@ st.markdown(f'''<style>
 .st-key-nova-composer [data-testid="stButton"]{{flex:0 0 44px!important;width:44px!important;max-width:44px!important}}
 .st-key-nova-composer [data-testid="stButton"]>button{{height:44px!important;width:44px!important;min-width:44px!important;border-radius:50%!important;padding:0!important;font-size:1.1rem!important;justify-content:center!important}}
 .st-key-nova-composer [data-testid="stVerticalBlock"]{{gap:.18rem!important}}
-@media(max-width:900px){{.st-key-nova-composer{{left:.55rem!important;right:.55rem!important;bottom:.45rem!important;padding:.36rem!important;border-radius:15px}}.st-key-nova-composer [data-testid="stHorizontalBlock"]{{gap:.28rem!important}}.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(1),.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(3),.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(4){{flex-basis:40px!important;width:40px!important;max-width:40px!important}}.st-key-nova-composer [data-testid="stPopover"]{{flex-basis:40px!important;width:40px!important;max-width:40px!important}}.st-key-nova-composer [data-testid="stPopover"]>button,.st-key-nova-composer [data-testid="stButton"]>button{{width:40px!important;min-width:40px!important;height:40px!important}}.st-key-nova-composer [data-testid="stTextInput"] [data-baseweb="input"]{{height:40px!important;min-height:40px!important}}.st-key-nova-composer [data-testid="stTextArea"] [data-baseweb="textarea"]{{height:auto!important;min-height:42px!important}}.st-key-nova-composer [data-testid="stTextArea"] textarea{{height:auto!important;min-height:40px!important;max-height:160px!important}}.block-container{{padding-bottom:8rem}}}}
+@media(max-width:900px){{.st-key-nova-composer{{left:.55rem!important;right:.55rem!important;bottom:.45rem!important;padding:.36rem!important;border-radius:15px}}.st-key-nova-composer [data-testid="stHorizontalBlock"]{{gap:.28rem!important}}.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(1),.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(3),.st-key-nova-composer [data-testid="stHorizontalBlock"]>div:nth-child(4){{flex-basis:40px!important;width:40px!important;max-width:40px!important}}.st-key-nova-composer [data-testid="stPopover"]{{flex-basis:40px!important;width:40px!important;max-width:40px!important}}.st-key-nova-composer [data-testid="stPopover"]>button,.st-key-nova-composer [data-testid="stButton"]>button{{width:40px!important;min-width:40px!important;height:40px!important}}.st-key-nova-composer [data-testid="stTextInput"] [data-baseweb="input"]{{height:40px!important;min-height:40px!important}}.st-key-nova-composer [data-testid="stTextArea"] [data-baseweb="textarea"]{{height:auto!important;min-height:42px!important}}.st-key-nova-composer [data-testid="stTextArea"] textarea{{height:40px!important;min-height:40px!important;max-height:160px!important}}.block-container{{padding-bottom:8rem}}}}
 .nova-brand{{display:flex;align-items:center;gap:12px;padding:8px 0 16px}}
 .nova-mark{{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#2b164b,#10091d);border:1px solid rgba(190,130,255,.38);box-shadow:0 8px 28px rgba(151,99,255,.32)}}
 .nova-mark img{{width:100%;height:100%;object-fit:contain;padding:3px}}
@@ -129,6 +130,17 @@ button[kind="primary"]:hover,div[data-testid="stButton"] button[kind="primary"]:
 [data-testid="stChatMessage"]{{background:var(--panel)!important;border:1px solid var(--border)!important;border-radius:17px;padding:.6rem .9rem}}
 [data-testid="stChatMessage"] p,[data-testid="stChatMessage"] li{{color:var(--text)!important}}
 [data-testid="stBottom"],[data-testid="stBottom"]>div{{background:transparent!important}}
+/* Native chat input: leave a dedicated slot on the right for the voice control. */
+[data-testid="stBottom"]{{right:5.4rem!important;width:calc(100% - 5.4rem)!important;}}
+[data-testid="stChatInput"]{{background:color-mix(in srgb,var(--panel) 88%,transparent)!important;border:1px solid var(--border)!important;border-radius:18px!important;box-shadow:0 8px 28px var(--shadow)!important;}}
+[data-testid="stChatInput"]:focus-within{{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)!important;}}
+[data-testid="stChatInput"] textarea{{color:var(--text)!important;background:transparent!important;}}
+[data-testid="stChatInput"] button{{border-radius:13px!important;}}
+/* Keep the voice recorder on the same bottom row as the native message composer. */
+.st-key-nova-voice-popover{{position:fixed!important;right:1.15rem!important;bottom:1.05rem!important;z-index:1005!important;width:3.7rem!important;}}
+.st-key-nova-voice-popover [data-testid="stPopover"]>button{{width:3.35rem!important;height:3.35rem!important;min-width:3.35rem!important;border-radius:14px!important;background:linear-gradient(135deg,#8055df 0%,#a65de8 55%,#c16bea 100%)!important;color:#fff!important;border:1px solid rgba(205,166,255,.35)!important;box-shadow:0 7px 20px rgba(139,83,220,.22)!important;font-size:1.15rem!important;}}
+.st-key-nova-voice-popover [data-testid="stPopover"]>button svg{{display:none!important}}
+@media(max-width:900px){{[data-testid="stBottom"]{{right:4.6rem!important;width:calc(100% - 4.6rem)!important;}}.st-key-nova-voice-popover{{right:.45rem!important;bottom:.55rem!important;width:3.25rem!important;}}.st-key-nova-voice-popover [data-testid="stPopover"]>button{{width:2.9rem!important;height:2.9rem!important;min-width:2.9rem!important;}}}}
 div.stButton>button{{border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)}}
 div.stButton>button:hover{{border-color:var(--accent);color:var(--text)}}
 [data-testid="stFileUploader"] section{{background:var(--panel)!important;border:1px dashed var(--border)!important;border-radius:14px!important}}
@@ -157,6 +169,23 @@ button[kind="primary"]:focus-visible{{outline:2px solid var(--accent-strong)!imp
 .premium-kicker{{font-size:.68rem;letter-spacing:1.5px;font-weight:800;color:var(--accent);margin-bottom:7px}}
 .premium-title{{font-size:1rem;font-weight:750;color:var(--text);margin-bottom:5px}}
 .premium-copy{{font-size:.78rem;line-height:1.45;color:var(--muted)}}
+.settings-divider{{height:1px;background:var(--border);margin:1.05rem 0}}
+.settings-label{{font-weight:750;color:var(--text);font-size:1rem;margin-bottom:.22rem}}
+.settings-description{{color:var(--muted);font-size:.9rem;line-height:1.4}}
+.settings-value{{color:var(--text);text-align:right;font-size:1rem;overflow-wrap:anywhere;padding:.35rem 0}}
+.st-key-composer_message textarea {{
+    border: 1px solid rgba(167, 139, 250, 0.35) !important;
+    background: rgba(15, 12, 28, 0.75) !important;
+    color: #f5f3ff !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}}
+
+.st-key-composer_message textarea:focus {{
+    border: 1px solid #a855f7 !important;
+    outline: none !important;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.15) !important;
+}}
 </style>''',unsafe_allow_html=True)
 
 # ---------- First-visit signup / login gate ----------
@@ -202,7 +231,14 @@ if not st.session_state.auth_token and not st.session_state.guest:
 # ---------- Sidebar ----------
 with st.sidebar:
     top1,top2=st.columns([5,1])
-    with top1: st.markdown(f'<div class="nova-brand"><div class="nova-mark"><img src="{NOVA_ICON_URI}" alt="Nova AI logo"></div><div><div class="nova-title">Nova AI</div><div class="nova-sub">Your intelligent workspace</div></div></div>',unsafe_allow_html=True)
+    user_data = st.session_state.get("user") or {}
+
+    display_name = (
+    user_data.get("name")
+    or user_data.get("full_name")
+    or user_data.get("email", "Nova AI User").split("@")[0]
+    )
+    with top1: st.markdown(f'<div class="nova-brand"><div class="nova-mark"><img src="{NOVA_ICON_URI}" alt="Nova AI logo"></div><div><div class="nova-title">Nova AI</div><div class="nova-sub">{display_name}</div></div></div></div>',unsafe_allow_html=True)
     with top2:
         with st.popover('⋮',use_container_width=True):
             st.markdown('#### Appearance')
@@ -264,10 +300,146 @@ if view=='History':
 elif view=='Settings':
     if st.button('← Back to chat', key='settings_back_to_chat'):
         st.session_state.active_view='Chat'; st.rerun()
-    st.title('Settings'); st.caption('Customize your Nova AI workspace.')
-    st.selectbox('Default AI model',['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],key='model_choice')
-    st.info('Theme selection is available from the three-dot menu in the sidebar.')
-    if st.button('Clear current conversation'): start_new_chat(); st.rerun()
+
+    st.title('Settings')
+    st.caption('Manage your Nova AI account and profile details.')
+
+    if st.session_state.guest:
+        st.info('You are using Nova AI as a guest. Create an account or sign in to manage account details.')
+        if st.button('Create account / Sign in', type='primary'):
+            st.session_state.guest=False; st.session_state.auth_mode='signup'; st.rerun()
+    else:
+        try:
+            profile_response=api_get('/auth/me')
+            profile_response.raise_for_status()
+            profile=profile_response.json()
+            st.session_state.user=profile
+        except requests.RequestException:
+            profile=st.session_state.get('user') or {}
+            st.warning('Could not refresh your account details from the backend. Showing the last available profile.')
+
+        # Normalize old accounts that predate the profile fields.
+        email_value=profile.get('email','')
+        local_part=email_value.split('@')[0] if '@' in email_value else 'nova-user'
+        profile.setdefault('name', local_part.replace('.', ' ').replace('_',' ').title())
+        profile.setdefault('username', local_part.lower().replace(' ','_'))
+        profile.setdefault('builder_profile_name', profile.get('name') or 'Nova AI user')
+
+        st.markdown('### Details')
+        st.markdown('<div class="settings-divider"></div>',unsafe_allow_html=True)
+
+        fields=[
+            ('name','Name','The name associated with your account'),
+            ('username','Username','Your unique handle on Nova AI'),
+            ('email','Email','The email address linked to your account'),
+        ]
+        for field,label,description in fields:
+            row_left,row_value,row_action=st.columns([5.8,2.7,.55],vertical_alignment='center')
+            with row_left:
+                st.markdown(f'<div class="settings-label">{label}</div><div class="settings-description">{description}</div>',unsafe_allow_html=True)
+            with row_value:
+                if st.session_state.get('settings_edit_field')==field:
+                    with st.form(f'edit_profile_{field}',clear_on_submit=False):
+                        edited=st.text_input(label,value=str(profile.get(field,'') or ''),key=f'profile_input_{field}')
+                        save_col,cancel_col=st.columns(2)
+                        with save_col: save_field=st.form_submit_button('Save',type='primary',use_container_width=True)
+                        with cancel_col: cancel_field=st.form_submit_button('Cancel',use_container_width=True)
+                    if cancel_field:
+                        st.session_state.settings_edit_field=None; st.rerun()
+                    if save_field:
+                        payload={
+                            'name':str(profile.get('name') or ''),
+                            'username':str(profile.get('username') or ''),
+                            'email':str(profile.get('email') or ''),
+                            'builder_profile_name':str(profile.get('builder_profile_name') or profile.get('name') or '')
+                        }
+                        payload[field]=edited.strip()
+                        try:
+                            result=api_put('/auth/profile',json=payload); result.raise_for_status()
+                            st.session_state.user=result.json()
+                            st.session_state.settings_edit_field=None
+                            st.success(f'{label} updated successfully.')
+                            st.rerun()
+                        except requests.RequestException as exc:
+                            try: st.error(exc.response.json().get('detail',f'Could not update {label.lower()}.'))
+                            except Exception: st.error(f'Could not update {label.lower()}. Check the backend deployment.')
+                else:
+                    st.markdown(f'<div class="settings-value">{profile.get(field) or "Not set"}</div>',unsafe_allow_html=True)
+            with row_action:
+                if st.session_state.get('settings_edit_field')!=field:
+                    if st.button('✎',key=f'edit_{field}',help=f'Edit {label}'):
+                        st.session_state.settings_edit_field=field; st.rerun()
+            st.markdown('<div class="settings-divider"></div>',unsafe_allow_html=True)
+
+        # Plan is intentionally informational until Nova AI billing is implemented.
+        row_left,row_value=st.columns([8.5,1.5],vertical_alignment='center')
+        with row_left:
+            st.markdown('<div class="settings-label">Plan</div><div class="settings-description">The plan for your current workspace</div>',unsafe_allow_html=True)
+        with row_value:
+            st.markdown('<div class="settings-value">Free</div>',unsafe_allow_html=True)
+
+        st.markdown('<div style="height:2.4rem"></div>',unsafe_allow_html=True)
+        row_left,row_value,row_action=st.columns([5.8,2.7,.55],vertical_alignment='center')
+        with row_left:
+            st.markdown('<div class="settings-label">Nova Builder Profile</div><div class="settings-description">The display name on your Nova AI profile</div>',unsafe_allow_html=True)
+        with row_value:
+            if st.session_state.get('settings_edit_field')=='builder_profile_name':
+                with st.form('edit_builder_profile',clear_on_submit=False):
+                    edited=st.text_input('Nova Builder Profile',value=str(profile.get('builder_profile_name') or profile.get('name') or ''),key='profile_input_builder')
+                    save_builder=st.form_submit_button('Save',type='primary',use_container_width=True)
+                    cancel_builder=st.form_submit_button('Cancel',use_container_width=True)
+                if cancel_builder:
+                    st.session_state.settings_edit_field=None; st.rerun()
+                if save_builder:
+                    payload={
+                        'name':str(profile.get('name') or ''),
+                        'username':str(profile.get('username') or ''),
+                        'email':str(profile.get('email') or ''),
+                        'builder_profile_name':edited.strip()
+                    }
+                    try:
+                        result=api_put('/auth/profile',json=payload); result.raise_for_status()
+                        st.session_state.user=result.json(); st.session_state.settings_edit_field=None
+                        st.success('Nova Builder Profile updated.'); st.rerun()
+                    except requests.RequestException as exc:
+                        try: st.error(exc.response.json().get('detail','Could not update profile.'))
+                        except Exception: st.error('Could not update profile. Check the backend deployment.')
+            else:
+                st.markdown(f'<div class="settings-value">{profile.get("builder_profile_name") or profile.get("name") or "Not set"}</div>',unsafe_allow_html=True)
+        with row_action:
+            if st.session_state.get('settings_edit_field')!='builder_profile_name':
+                if st.button('✎',key='edit_builder_profile_name',help='Edit Nova Builder Profile'):
+                    st.session_state.settings_edit_field='builder_profile_name'; st.rerun()
+
+        st.markdown('<div style="height:2.8rem"></div>',unsafe_allow_html=True)
+        st.markdown('<div class="settings-label">Delete account</div><div class="settings-description">Permanently delete your Nova AI account and its saved conversations.</div>',unsafe_allow_html=True)
+        if st.button('Delete',key='open_delete_account',type='secondary'):
+            st.session_state.confirm_delete_account=True
+        if st.session_state.get('confirm_delete_account'):
+            st.warning('This action is permanent. Your account and saved chat history will be deleted.')
+            with st.form('confirm_delete_account_form'):
+                delete_password=st.text_input('Enter your current password',type='password')
+                typed_confirmation=st.text_input('Type DELETE to confirm')
+                confirm_delete=st.form_submit_button('Permanently delete account',type='primary')
+            if confirm_delete:
+                if typed_confirmation.strip()!='DELETE':
+                    st.error('Please type DELETE exactly to confirm.')
+                elif not delete_password:
+                    st.error('Enter your current password to continue.')
+                else:
+                    try:
+                        result=api_delete('/auth/account',json={'password':delete_password}); result.raise_for_status()
+                        for key in ['auth_token','user','guest','confirm_delete_account']:
+                            st.session_state[key]=None if key!='guest' else False
+                        st.session_state.active_view='Chat'; st.session_state.messages=[]
+                        st.session_state.auth_mode='signup'; st.success('Your account has been deleted.'); st.rerun()
+                    except requests.RequestException as exc:
+                        try: st.error(exc.response.json().get('detail','Could not delete account.'))
+                        except Exception: st.error('Could not delete account. Check the backend deployment.')
+
+    st.markdown('<div style="height:1.2rem"></div>',unsafe_allow_html=True)
+    if st.button('Clear current conversation'):
+        start_new_chat(); st.rerun()
 else:
     # Keep the brand heading natural on the page; no enclosing hero card.
     if not st.session_state.messages:
@@ -277,149 +449,60 @@ else:
             st.markdown(msg['content'])
             for meta in msg.get('attachments',[]): st.caption('📎 '+meta.get('filename','Attachment'))
 
-    # ChatGPT-style single-row composer: attachment menu, message field, mic, send.
-    if st.session_state.get('voice_draft'):
-        st.session_state['composer_message'] = st.session_state.pop('voice_draft')
-    if st.session_state.get('composer_retry'):
-        st.session_state['composer_message'] = st.session_state.pop('composer_retry')
-
-    def queue_composer_message():
-        st.session_state['pending_prompt'] = st.session_state.get('composer_message', '').strip()
-        st.session_state['pending_submit'] = True
-        st.session_state['composer_message'] = ''
-
-    with st.container(key='nova-composer'):
-        plus_col, input_col, mic_col, send_col = st.columns([0.55, 7.6, 0.55, 0.55], vertical_alignment='center', gap='small')
-        with plus_col:
-            with st.popover('＋', use_container_width=True):
-                st.markdown('#### Add to Nova')
-                uploaded = st.file_uploader(
-                    'Add photos & files', accept_multiple_files=True,
-                    type=['png','jpg','jpeg','webp','pdf','txt','md','csv','docx','mp4','mov','webm','mp3','wav','m4a','ogg'],
-                    help=f'Maximum {MAX_UPLOAD_MB} MB per file.',
-                    key='nova_file_picker'
+    # Native Streamlit chat composer.
+    # Streamlit handles keyboard shortcuts reliably:
+    # Enter = send, Shift+Enter = new line.
+    with st.popover('🎙', use_container_width=False, key='nova_voice_popover'):
+        st.markdown('#### Voice message')
+        audio_clip = st.audio_input('Record your message', key='nova_audio_input')
+        if audio_clip and st.button('Transcribe', key='nova_transcribe', use_container_width=True):
+            try:
+                tr = requests.post(
+                    f'{API_URL}/transcribe',
+                    files={'file': (audio_clip.name or 'voice.wav',
+                                    audio_clip.getvalue(),
+                                    audio_clip.type or 'audio/wav')},
+                    timeout=120
                 )
-                if uploaded:
-                    st.session_state.pending_attachments = uploaded
-                    st.caption(f'{len(uploaded)} file(s) ready to attach.')
-                camera_photo = st.camera_input('Take photo', key='nova_camera_picker')
-                if camera_photo:
-                    st.session_state.camera_attachment = camera_photo
-                    st.caption('Camera photo ready to attach.')
-                st.caption('Supported: images, PDFs, documents, audio and video.')
-        with input_col:
-            st.text_area(
-                'Message Nova AI', key='composer_message',
-                placeholder='Message Nova AI…', label_visibility='collapsed',
-                height=46,
-            )
-        with mic_col:
-            with st.popover('🎙', use_container_width=True):
-                st.markdown('#### Voice message')
-                audio_clip = st.audio_input('Record your message', key='nova_audio_input')
-                if audio_clip and st.button('Transcribe', key='nova_transcribe', use_container_width=True):
-                    try:
-                        tr = requests.post(
-                            f'{API_URL}/transcribe',
-                            files={'file': (audio_clip.name or 'voice.wav', audio_clip.getvalue(), audio_clip.type or 'audio/wav')},
-                            timeout=120
-                        )
-                        tr.raise_for_status()
-                        st.session_state.voice_draft = tr.json().get('text', '')
-                        st.rerun()
-                    except requests.RequestException as e:
-                        try: st.error(e.response.json().get('detail', 'Voice transcription failed.'))
-                        except Exception: st.error('Could not transcribe audio. Check backend and Groq API key.')
-        with send_col:
-            st.button('➤', key='nova_send_button', type='primary', use_container_width=True,
-                      help='Send message', on_click=queue_composer_message)
+                tr.raise_for_status()
+                st.session_state.voice_draft = tr.json().get('text', '')
+                st.rerun()
+            except requests.RequestException as e:
+                try:
+                    st.error(e.response.json().get('detail', 'Voice transcription failed.'))
+                except Exception:
+                    st.error('Could not transcribe audio. Check backend and Groq API key.')
 
-        # Auto-grow textarea and keyboard shortcuts. The JS runs in the parent
-        # Streamlit document so it can resize the actual textarea and click Send.
-        import streamlit.components.v1 as components
-        components.html(
-            '''<script>
-            (() => {
-              try {
-                const doc = window.parent.document;
-                const selector = '.st-key-nova-composer textarea';
-                const maxHeight = () => window.parent.matchMedia('(max-width: 900px)').matches ? 160 : 180;
+    if st.session_state.get('voice_draft'):
+        st.info('Voice transcription ready: ' + st.session_state.voice_draft)
+        voice_col, dismiss_col = st.columns([4, 1])
+        with voice_col:
+            if st.button('Send transcription', key='send_voice_transcription', type='primary'):
+                st.session_state['pending_prompt'] = st.session_state.pop('voice_draft')
+                st.session_state['pending_submit'] = True
+                st.rerun()
+        with dismiss_col:
+            if st.button('Discard', key='discard_voice_transcription'):
+                st.session_state.pop('voice_draft', None)
+                st.rerun()
 
-                const resizeComposer = (ta) => {
-                  if (!ta || !ta.matches(selector)) return;
-                  const max = maxHeight();
-                  ta.style.setProperty('height', 'auto', 'important');
-                  const nextHeight = Math.min(Math.max(ta.scrollHeight, 44), max);
-                  ta.style.setProperty('height', nextHeight + 'px', 'important');
-                  ta.style.setProperty('max-height', max + 'px', 'important');
-                  ta.style.setProperty('overflow-y', ta.scrollHeight > max ? 'auto' : 'hidden', 'important');
+    chat_entry = st.chat_input(
+        'Message Nova AI...',
+        key='nova_chat_input',
+        accept_file='multiple',
+        file_type=['png', 'jpg', 'jpeg', 'webp', 'pdf', 'txt', 'md',
+                   'csv', 'docx', 'mp4', 'mov', 'webm', 'mp3', 'wav',
+                   'm4a', 'ogg']
+    )
 
-                  const shell = ta.closest('[data-baseweb="textarea"]');
-                  if (shell) {
-                    shell.style.setProperty('height', nextHeight + 'px', 'important');
-                    shell.style.setProperty('min-height', '44px', 'important');
-                    shell.style.setProperty('overflow', 'hidden', 'important');
-                  }
-                  const widget = ta.closest('[data-testid="stTextArea"]');
-                  if (widget) widget.style.setProperty('height', 'auto', 'important');
-                };
+    if chat_entry is not None:
+        prompt = (chat_entry.text or '').strip()
+        st.session_state.pending_attachments = list(chat_entry.files or [])
+        send_clicked = True
+    else:
+        send_clicked = bool(st.session_state.pop('pending_submit', False))
+        prompt = st.session_state.pop('pending_prompt', '') if send_clicked else ''
 
-                const attachAutoGrow = () => {
-                  doc.querySelectorAll(selector).forEach((ta) => {
-                    resizeComposer(ta);
-                    if (ta.dataset.novaGrowBound === '1') return;
-                    ta.dataset.novaGrowBound = '1';
-                    ta.addEventListener('input', () => requestAnimationFrame(() => resizeComposer(ta)));
-                    ta.addEventListener('keyup', () => requestAnimationFrame(() => resizeComposer(ta)));
-                    ta.addEventListener('paste', () => setTimeout(() => resizeComposer(ta), 0));
-                  });
-                };
-
-                attachAutoGrow();
-
-                if (!doc.documentElement.dataset.novaEnterHandler) {
-                  doc.documentElement.dataset.novaEnterHandler = '1';
-                  doc.addEventListener('keydown', (event) => {
-                    const target = event.target;
-                    if (!target || target.tagName !== 'TEXTAREA' || !target.matches(selector)) return;
-                    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-
-                    // Enter and Ctrl+Enter send; Shift+Enter inserts a newline.
-                    event.preventDefault();
-                    event.stopPropagation();
-                    event.stopImmediatePropagation();
-
-                    // Blur commits the latest textarea value to Streamlit state
-                    // before the button callback reads session_state.
-                    target.blur();
-                    requestAnimationFrame(() => {
-                      setTimeout(() => {
-                        const composer = doc.querySelector('.st-key-nova-composer');
-                        const sendButton = composer && composer.querySelector('.st-key-nova_send_button button');
-                        if (sendButton && !sendButton.disabled) sendButton.click();
-                      }, 140);
-                    });
-                  }, true);
-                }
-
-                if (!doc.documentElement.dataset.novaGrowObserver) {
-                  doc.documentElement.dataset.novaGrowObserver = '1';
-                  new MutationObserver(() => attachAutoGrow()).observe(doc.body, {childList:true,subtree:true});
-                }
-                window.parent.addEventListener('resize', attachAutoGrow);
-              } catch (error) {
-                // The visible Send button remains available if browser isolation blocks this helper.
-              }
-            })();
-            </script>''', height=0,
-        )
-
-        ready_files = len(st.session_state.get('pending_attachments', [])) + (1 if st.session_state.get('camera_attachment') else 0)
-        if ready_files:
-            st.caption(f'📎 {ready_files} attachment(s) ready')
-
-    send_clicked = bool(st.session_state.pop('pending_submit', False))
-    prompt = st.session_state.pop('pending_prompt', '') if send_clicked else ''
     if send_clicked and (prompt.strip() or st.session_state.get('pending_attachments') or st.session_state.get('camera_attachment')):
         new_messages=st.session_state.messages.copy()
         uploaded_files=list(st.session_state.get('pending_attachments',[]))
