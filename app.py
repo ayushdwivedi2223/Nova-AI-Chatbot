@@ -1,18 +1,18 @@
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 import requests
 import streamlit as st
 
-ROOT=Path(__file__).resolve().parent
-API_URL = str(
-    st.secrets.get(
-        "FASTAPI_URL",
-        os.getenv(
-            "FASTAPI_URL",
-            "https://nova-ai-chatbot-wwsx.onrender.com"
-        )
-    )
-).rstrip('/')
+ROOT = Path(__file__).resolve().parent
+
+load_dotenv(ROOT / ".env")
+
+API_URL = os.getenv(
+    "FASTAPI_URL",
+    "https://nova-ai-chatbot-wwsx.onrender.com"
+).rstrip("/")
+
 MAX_UPLOAD_MB=int(os.getenv('MAX_UPLOAD_MB','20'))
 st.set_page_config(page_title='Nova AI',page_icon=str(ROOT/'assets'/'nova_icon.png'),layout='wide',initial_sidebar_state='expanded')
 
@@ -28,7 +28,8 @@ NOVA_LOGO_URI=image_data_uri(ROOT/'assets'/'nova_logo_full.png')
 def init_state():
     defaults={'theme':'Dark','model_choice':'openai/gpt-oss-20b','conversation_id':None,'messages':[],
               'active_view':'Chat','pending_attachments':[],'auth_token':None,'user':None,'guest':False,
-              'auth_mode':'signup','auth_error':None,'composer_message':'','voice_draft':'','pending_attachments':[]}
+              'auth_mode':'signup','auth_error':None,'composer_message':'','voice_draft':'','pending_attachments':[],
+              'live_search_enabled':True}
     for k,v in defaults.items():
         if k not in st.session_state: st.session_state[k]=v
 init_state()
@@ -66,6 +67,11 @@ def sign_out():
 
 # ---------- Theme ----------
 theme=st.session_state.theme
+active_view_for_layout=st.session_state.get('active_view','Chat')
+view_layout_css = '' if active_view_for_layout == 'Chat' else '''
+[data-testid=\"stSidebar\"] { display:none !important; }
+[data-testid=\"stSidebarCollapsedControl\"] { display:none !important; }
+'''
 if theme=='Light':
     vars_css='--bg:#f7f5fc;--sidebar:#ffffff;--panel:#ffffff;--panel-solid:#ffffff;--text:#241b35;--muted:#756b87;--border:rgba(112,78,164,.20);--shadow:rgba(56,35,89,.10);--input:#ffffff;--accent:#8654d8;--accent-strong:#7040c5;'
     bg='radial-gradient(circle at 82% 0%,rgba(211,190,255,.42),transparent 34%),linear-gradient(135deg,#fbfaff 0%,#f2eef9 100%)'
@@ -74,6 +80,7 @@ else:
     bg='radial-gradient(circle at 75% 0%,rgba(103,61,164,.24),transparent 36%),radial-gradient(circle at 10% 85%,rgba(42,73,145,.18),transparent 30%),#090711'
 
 st.markdown(f'''<style>
+{view_layout_css}
 :root{{{vars_css}color-scheme:{'light' if theme=='Light' else 'dark'};}}
 .stApp{{background:{bg}!important;color:var(--text)!important}}
 [data-testid="stHeader"], [data-testid="stToolbar"]{{background:transparent!important}}
@@ -194,7 +201,17 @@ button[kind="primary"]:focus-visible{{outline:2px solid var(--accent-strong)!imp
     outline: none !important;
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.15) !important;
 }}
-</style>''',unsafe_allow_html=True)
+
+/* Small, isolated icon-only back buttons for secondary views. */
+.st-key-history_back_to_chat button,
+.st-key-settings_back_to_chat button {
+    width:42px !important; min-width:42px !important; max-width:42px !important;
+    height:42px !important; min-height:42px !important; padding:0 !important;
+    border-radius:50% !important; font-size:1.55rem !important; line-height:1 !important;
+    position:relative !important; z-index:5 !important; touch-action:manipulation !important;
+}
+</style>
+''',unsafe_allow_html=True)
 
 # ---------- First-visit signup / login gate ----------
 if not st.session_state.auth_token and not st.session_state.guest:
@@ -263,6 +280,7 @@ with st.sidebar:
     st.divider()
     if st.button('＋  New chat',use_container_width=True): start_new_chat(); st.rerun()
     st.markdown('#### Workspace')
+    st.checkbox('Live web search when needed', key='live_search_enabled', help='Nova searches public web results for questions about current or changing information. Search availability depends on the free search provider.')
     if st.button('▤  Chat history',use_container_width=True): st.session_state.active_view='History'; st.rerun()
     if st.button('⚙️  Settings',use_container_width=True): st.session_state.active_view='Settings'; st.rerun()
     st.divider(); st.markdown('#### Recent conversations')
@@ -289,7 +307,7 @@ with st.sidebar:
 # ---------- Views ----------
 view=st.session_state.active_view
 if view=='History':
-    if st.button('← Back to chat', key='history_back_to_chat'):
+    if st.button('←', key='history_back_to_chat', help='Back to chat'):
         st.session_state.active_view='Chat'; st.rerun()
     st.title('Chat history')
     if st.session_state.guest: st.info('Chat history is available after creating an account or signing in.')
@@ -305,9 +323,11 @@ if view=='History':
             if st.button('🗑️',key='del_'+item['id']):
                 try: api_delete(f"/conversations/{item['id']}").raise_for_status(); st.rerun()
                 except Exception as e: st.error(f'Could not delete chat: {e}')
-elif view=='Settings':
-    if st.button('← Back to chat', key='settings_back_to_chat'):
-        st.session_state.active_view='Chat'; st.rerun()
+elif view == 'Settings':
+
+    if st.button('←', key='settings_back_to_chat', help='Back to chat'):
+        st.session_state.active_view = 'Chat'
+        st.rerun()
 
     st.title('Settings')
     st.caption('Manage your Nova AI account and profile details.')
@@ -456,6 +476,10 @@ else:
         with st.chat_message(msg['role']):
             st.markdown(msg['content'])
             for meta in msg.get('attachments',[]): st.caption('📎 '+meta.get('filename','Attachment'))
+            if msg.get('sources'):
+                with st.expander('Web sources'):
+                    for idx, source in enumerate(msg['sources'], 1):
+                        st.markdown(f"[{idx}. {source.get('title','Source')}]({source.get('url','#')})")
 
     # Native Streamlit chat composer.
     # Streamlit handles keyboard shortcuts reliably:
@@ -540,10 +564,13 @@ else:
                 with st.spinner('Nova is thinking…'):
                     response=api_post('/chat',json={
                         'messages':[{'role':m['role'],'content':m['content']} for m in new_messages[-40:]],
-                        'model':st.session_state.get('model_choice','openai/gpt-oss-20b')})
-                    response.raise_for_status(); answer=response.json()['reply']
+                        'model':st.session_state.get('model_choice','openai/gpt-oss-20b'),
+                        'web_search':st.session_state.get('live_search_enabled',True)})
+                    response.raise_for_status(); payload=response.json(); answer=payload['reply']; sources=payload.get('sources',[])
+                if payload.get('web_search_used') and sources:
+                    st.caption('🌐 Answer checked against live web search results.')
                 placeholder.markdown(answer)
-            new_messages.append({'role':'assistant','content':answer})
+            new_messages.append({'role':'assistant','content':answer,'sources':sources})
             st.session_state.messages=new_messages
             if st.session_state.auth_token and st.session_state.conversation_id:
                 save=api_post(f"/conversations/{st.session_state.conversation_id}/messages",json={'messages':new_messages})
