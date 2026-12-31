@@ -3,6 +3,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
 ROOT = Path(__file__).resolve().parent
 
@@ -54,9 +55,15 @@ def load_conversation(cid):
         r=api_get(f'/conversations/{cid}'); r.raise_for_status(); return r.json()
     except Exception as e: st.error(f'Could not load conversation: {e}'); return None
 def start_new_chat():
-    st.session_state.conversation_id=None; st.session_state.messages=[]; st.session_state.pending_attachments=[]; st.session_state.active_view='Chat'
+    st.session_state.conversation_id=None; 
+    st.session_state.messages=[];
+    st.session_state.pending_attachments=[]; 
+    st.session_state.active_view='Chat'
 def enter_guest():
-    st.session_state.guest=True; st.session_state.auth_token=None; st.session_state.user={'email':'Guest'}; st.session_state.active_view='Chat'; st.rerun()
+    st.session_state.guest=True; 
+    st.session_state.auth_token=None;
+    st.session_state.user={'email':'Guest'};
+    st.session_state.active_view='Chat'; st.rerun()
 def sign_out():
     try:
         if st.session_state.auth_token: api_post('/auth/logout')
@@ -68,10 +75,18 @@ def sign_out():
 # ---------- Theme ----------
 theme=st.session_state.theme
 active_view_for_layout=st.session_state.get('active_view','Chat')
-view_layout_css = '' if active_view_for_layout == 'Chat' else '''
-[data-testid=\"stSidebar\"] { display:none !important; }
-[data-testid=\"stSidebarCollapsedControl\"] { display:none !important; }
-'''
+view_layout_css = ''
+
+if active_view_for_layout != 'Chat':
+    view_layout_css = """
+    [data-testid="stSidebar"] {
+        display: none !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] {
+        display: none !important;
+    }
+    """
+
 if theme=='Light':
     vars_css='--bg:#f7f5fc;--sidebar:#ffffff;--panel:#ffffff;--panel-solid:#ffffff;--text:#241b35;--muted:#756b87;--border:rgba(112,78,164,.20);--shadow:rgba(56,35,89,.10);--input:#ffffff;--accent:#8654d8;--accent-strong:#7040c5;'
     bg='radial-gradient(circle at 82% 0%,rgba(211,190,255,.42),transparent 34%),linear-gradient(135deg,#fbfaff 0%,#f2eef9 100%)'
@@ -202,14 +217,32 @@ button[kind="primary"]:focus-visible{{outline:2px solid var(--accent-strong)!imp
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.15) !important;
 }}
 
-/* Small, isolated icon-only back buttons for secondary views. */
+/* Compact back buttons */
+.st-key-history_back_to_chat,
+.st-key-settings_back_to_chat {{
+    position: fixed !important;
+    top: 4.2rem !important;
+    right: 1rem !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    margin: 0 !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+}}
+
 .st-key-history_back_to_chat button,
-.st-key-settings_back_to_chat button {
-    width:42px !important; min-width:42px !important; max-width:42px !important;
-    height:42px !important; min-height:42px !important; padding:0 !important;
-    border-radius:50% !important; font-size:1.55rem !important; line-height:1 !important;
-    position:relative !important; z-index:5 !important; touch-action:manipulation !important;
-}
+.st-key-settings_back_to_chat button {{
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+}}
 </style>
 ''',unsafe_allow_html=True)
 
@@ -278,7 +311,10 @@ with st.sidebar:
                 st.caption(st.session_state.user.get('email','Signed in'))
                 if st.button('Log out',use_container_width=True): sign_out()
     st.divider()
-    if st.button('＋  New chat',use_container_width=True): start_new_chat(); st.rerun()
+    if st.button('＋ New chat', use_container_width=True):
+        start_new_chat()
+        st.session_state.close_sidebar_after_new_chat = True
+        st.rerun()
     st.markdown('#### Workspace')
     st.checkbox('Live web search when needed', key='live_search_enabled', help='Nova searches public web results for questions about current or changing information. Search availability depends on the free search provider.')
     if st.button('▤  Chat history',use_container_width=True): st.session_state.active_view='History'; st.rerun()
@@ -303,6 +339,23 @@ with st.sidebar:
     ''', unsafe_allow_html=True)
     if st.button('✦  Upgrade to Premium', key='upgrade_premium', use_container_width=True, type='primary'):
         st.info('Nova AI Premium is coming soon. Payments and premium features are not enabled yet.')
+        # ---------- Auto close sidebar after New Chat ----------
+if st.session_state.pop("close_sidebar_after_new_chat", False):
+    components.html("""
+    <script>
+    setTimeout(() => {
+        const doc = window.parent.document;
+
+        const btn =
+            doc.querySelector('[data-testid="stSidebarCollapseButton"] button') ||
+            doc.querySelector('button[aria-label="Close sidebar"]');
+
+        if (btn) {
+            btn.click();
+        }
+    }, 400);
+    </script>
+    """, height=0)
 
 # ---------- Views ----------
 view=st.session_state.active_view
